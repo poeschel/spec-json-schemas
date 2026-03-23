@@ -299,7 +299,42 @@
     },
     "sqs": {},
     "stomp": {},
-    "ws": {}
+    "ws": {},
+    "zenoh": {
+      "allOf": [
+        {
+          "description": "If no bindingVersion specified, use the latest binding",
+          "if": {
+            "not": {
+              "required": [
+                "bindingVersion"
+              ]
+            }
+          },
+          "then": {
+            "$ref": "http://asyncapi.com/bindings/zenoh/0.1.0/server.json"
+          }
+        },
+        {
+          "if": {
+            "required": [ "bindingVersion" ],
+            "properties": {
+              "bindingVersion": {
+                "const": "0.1.0"
+              }
+            }
+          },
+          "then": {
+            "$ref": "http://asyncapi.com/bindings/zenoh/0.1.0/server.json"
+          }
+        }
+      ],
+      "properties": {
+        "bindingVersion": {
+          "enum": [ "0.1.0" ]
+        }
+      }
+    }
   },
   "patternProperties": {
     "^x-[\\w\\d\\.\\x2d_]+$": {

@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "http://asyncapi.com/bindings/zenoh/0.1.0/channel.json",
+  "title": "Zenoh Channel Binding",
+  "description": "This object contains information about the channel representation in Zenoh.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "keyExpr": {
+      "type": "string",
+      "description": "Zenoh key expression (e.g., 'sensor/temperature/{deviceId}'). Supports wildcards: * (single chunk), ** (multiple chunks), $* (named variable).",
+      "pattern": "^[^#\\s]+$"
+    },
+    "reliability": {
+      "type": "string",
+      "enum": ["bestEffort", "reliable"],
+      "default": "bestEffort",
+      "description": "Delivery reliability. 'bestEffort' for UDP-like semantics, 'reliable' for TCP-like semantics."
+    },
+    "congestionControl": {
+      "type": "string",
+      "enum": ["drop", "block"],
+      "default": "drop",
+      "description": "Congestion control policy. 'drop' drops messages on congestion, 'block' blocks the sender."
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "realTime",
+        "interactiveHigh",
+        "interactiveLow",
+        "dataHigh",
+        "data",
+        "dataLow",
+        "background"
+      ],
+      "default": "data",
+      "description": "Message priority level. Higher priority messages are transmitted first."
+    },
+    "bindingVersion": {
+      "type": "string",
+      "enum": ["latest", "0.1.0"],
+      "default": "latest",
+      "description": "The version of this binding."
+    }
+  },
+  "required": ["keyExpr"],
+  "examples": [
+    {
+      "keyExpr": "sensor/temperature/{deviceId}",
+      "reliability": "bestEffort",
+      "priority": "realTime",
+      "bindingVersion": "0.1.0"
+    },
+    {
+      "keyExpr": "command/**",
+      "reliability": "reliable",
+      "congestionControl": "block",
+      "priority": "interactiveHigh",
+      "bindingVersion": "0.1.0"
+    }
+  ]
+}

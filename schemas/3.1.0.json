@@ -656,6 +656,45 @@
                             ]
                         }
                     }
+                },
+                "zenoh": {
+                    "allOf": [
+                        {
+                            "description": "If no bindingVersion specified, use the latest binding",
+                            "if": {
+                                "not": {
+                                    "required": [
+                                        "bindingVersion"
+                                    ]
+                                }
+                            },
+                            "then": {
+                                "$ref": "http://asyncapi.com/bindings/zenoh/0.1.0/channel.json"
+                            }
+                        },
+                        {
+                            "if": {
+                                "required": [
+                                    "bindingVersion"
+                                ],
+                                "properties": {
+                                    "bindingVersion": {
+                                        "const": "0.1.0"
+                                    }
+                                }
+                            },
+                            "then": {
+                                "$ref": "http://asyncapi.com/bindings/zenoh/0.1.0/channel.json"
+                            }
+                        }
+                    ],
+                    "properties": {
+                        "bindingVersion": {
+                            "enum": [
+                                "0.1.0"
+                            ]
+                        }
+                    }
                 }
             },
             "patternProperties": {
@@ -2310,6 +2349,79 @@
                 }
             ]
         },
+        "http://asyncapi.com/bindings/zenoh/0.1.0/channel.json": {
+            "$id": "http://asyncapi.com/bindings/zenoh/0.1.0/channel.json",
+            "title": "Zenoh Channel Binding",
+            "description": "This object contains information about the channel representation in Zenoh.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "keyExpr": {
+                    "type": "string",
+                    "description": "Zenoh key expression (e.g., 'sensor/temperature/{deviceId}'). Supports wildcards: * (single chunk), ** (multiple chunks), $* (named variable).",
+                    "pattern": "^[^#\\s]+$"
+                },
+                "reliability": {
+                    "type": "string",
+                    "enum": [
+                        "bestEffort",
+                        "reliable"
+                    ],
+                    "default": "bestEffort",
+                    "description": "Delivery reliability. 'bestEffort' for UDP-like semantics, 'reliable' for TCP-like semantics."
+                },
+                "congestionControl": {
+                    "type": "string",
+                    "enum": [
+                        "drop",
+                        "block"
+                    ],
+                    "default": "drop",
+                    "description": "Congestion control policy. 'drop' drops messages on congestion, 'block' blocks the sender."
+                },
+                "priority": {
+                    "type": "string",
+                    "enum": [
+                        "realTime",
+                        "interactiveHigh",
+                        "interactiveLow",
+                        "dataHigh",
+                        "data",
+                        "dataLow",
+                        "background"
+                    ],
+                    "default": "data",
+                    "description": "Message priority level. Higher priority messages are transmitted first."
+                },
+                "bindingVersion": {
+                    "type": "string",
+                    "enum": [
+                        "latest",
+                        "0.1.0"
+                    ],
+                    "default": "latest",
+                    "description": "The version of this binding."
+                }
+            },
+            "required": [
+                "keyExpr"
+            ],
+            "examples": [
+                {
+                    "keyExpr": "sensor/temperature/{deviceId}",
+                    "reliability": "bestEffort",
+                    "priority": "realTime",
+                    "bindingVersion": "0.1.0"
+                },
+                {
+                    "keyExpr": "command/**",
+                    "reliability": "reliable",
+                    "congestionControl": "block",
+                    "priority": "interactiveHigh",
+                    "bindingVersion": "0.1.0"
+                }
+            ]
+        },
         "http://asyncapi.com/definitions/3.1.0/specificationExtension.json": {
             "$id": "http://asyncapi.com/definitions/3.1.0/specificationExtension.json",
             "description": "Any property starting with x- is valid.",
@@ -2967,7 +3079,46 @@
                 "solace": {},
                 "sqs": {},
                 "stomp": {},
-                "ws": {}
+                "ws": {},
+                "zenoh": {
+                    "allOf": [
+                        {
+                            "description": "If no bindingVersion specified, use the latest binding",
+                            "if": {
+                                "not": {
+                                    "required": [
+                                        "bindingVersion"
+                                    ]
+                                }
+                            },
+                            "then": {
+                                "$ref": "http://asyncapi.com/bindings/zenoh/0.1.0/message.json"
+                            }
+                        },
+                        {
+                            "if": {
+                                "required": [
+                                    "bindingVersion"
+                                ],
+                                "properties": {
+                                    "bindingVersion": {
+                                        "const": "0.1.0"
+                                    }
+                                }
+                            },
+                            "then": {
+                                "$ref": "http://asyncapi.com/bindings/zenoh/0.1.0/message.json"
+                            }
+                        }
+                    ],
+                    "properties": {
+                        "bindingVersion": {
+                            "enum": [
+                                "0.1.0"
+                            ]
+                        }
+                    }
+                }
             },
             "patternProperties": {
                 "^x-[\\w\\d\\.\\x2d_]+$": {
@@ -3959,6 +4110,62 @@
                     },
                     "responseTopic": "application/responses",
                     "bindingVersion": "0.2.0"
+                }
+            ]
+        },
+        "http://asyncapi.com/bindings/zenoh/0.1.0/message.json": {
+            "$id": "http://asyncapi.com/bindings/zenoh/0.1.0/message.json",
+            "title": "Zenoh Message Binding",
+            "description": "This object contains information about the message representation in Zenoh.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "encoding": {
+                    "type": "string",
+                    "description": "Zenoh encoding descriptor specifying the format of the message payload (e.g., 'application/json', 'application/cbor', 'application/octet-stream').",
+                    "examples": [
+                        "application/json",
+                        "application/cbor",
+                        "application/msgpack",
+                        "application/protobuf",
+                        "application/octet-stream",
+                        "text/plain"
+                    ]
+                },
+                "attachmentSchema": {
+                    "description": "JSON Schema defining the structure of message attachments (metadata).",
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "bindingVersion": {
+                    "type": "string",
+                    "enum": [
+                        "latest",
+                        "0.1.0"
+                    ],
+                    "default": "latest",
+                    "description": "The version of this binding."
+                }
+            },
+            "examples": [
+                {
+                    "encoding": "application/json",
+                    "bindingVersion": "0.1.0"
+                },
+                {
+                    "encoding": "application/cbor",
+                    "attachmentSchema": {
+                        "type": "object",
+                        "properties": {
+                            "timestamp": {
+                                "type": "integer"
+                            },
+                            "source": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "bindingVersion": "0.1.0"
                 }
             ]
         },
@@ -5704,7 +5911,46 @@
                     }
                 },
                 "stomp": {},
-                "ws": {}
+                "ws": {},
+                "zenoh": {
+                    "allOf": [
+                        {
+                            "description": "If no bindingVersion specified, use the latest binding",
+                            "if": {
+                                "not": {
+                                    "required": [
+                                        "bindingVersion"
+                                    ]
+                                }
+                            },
+                            "then": {
+                                "$ref": "http://asyncapi.com/bindings/zenoh/0.1.0/operation.json"
+                            }
+                        },
+                        {
+                            "if": {
+                                "required": [
+                                    "bindingVersion"
+                                ],
+                                "properties": {
+                                    "bindingVersion": {
+                                        "const": "0.1.0"
+                                    }
+                                }
+                            },
+                            "then": {
+                                "$ref": "http://asyncapi.com/bindings/zenoh/0.1.0/operation.json"
+                            }
+                        }
+                    ],
+                    "properties": {
+                        "bindingVersion": {
+                            "enum": [
+                                "0.1.0"
+                            ]
+                        }
+                    }
+                }
             },
             "patternProperties": {
                 "^x-[\\w\\d\\.\\x2d_]+$": {
@@ -7166,6 +7412,64 @@
                 }
             ]
         },
+        "http://asyncapi.com/bindings/zenoh/0.1.0/operation.json": {
+            "$id": "http://asyncapi.com/bindings/zenoh/0.1.0/operation.json",
+            "title": "Zenoh Operation Binding",
+            "description": "This object contains information about the operation representation in Zenoh.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "serializer": {
+                    "type": "string",
+                    "default": "json",
+                    "description": "Serialization format used for message payload. Common values: json, cbor, msgpack, protobuf, raw.",
+                    "examples": [
+                        "json",
+                        "cbor",
+                        "msgpack",
+                        "protobuf",
+                        "raw"
+                    ]
+                },
+                "express": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Express mode provides lower latency by disabling batching. Use for time-critical messages."
+                },
+                "attachment": {
+                    "type": "object",
+                    "description": "Key-value metadata attached to messages. Can be used for custom headers or routing information.",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "bindingVersion": {
+                    "type": "string",
+                    "enum": [
+                        "latest",
+                        "0.1.0"
+                    ],
+                    "default": "latest",
+                    "description": "The version of this binding."
+                }
+            },
+            "examples": [
+                {
+                    "serializer": "json",
+                    "express": true,
+                    "bindingVersion": "0.1.0"
+                },
+                {
+                    "serializer": "cbor",
+                    "express": false,
+                    "attachment": {
+                        "source": "sensor-123",
+                        "version": "1.0"
+                    },
+                    "bindingVersion": "0.1.0"
+                }
+            ]
+        },
         "http://asyncapi.com/definitions/3.1.0/operationTrait.json": {
             "$id": "http://asyncapi.com/definitions/3.1.0/operationTrait.json",
             "description": "Describes a trait that MAY be applied to an Operation Object. This object MAY contain any property from the Operation Object, except the action, channel and traits ones.",
@@ -8470,7 +8774,46 @@
                 },
                 "sqs": {},
                 "stomp": {},
-                "ws": {}
+                "ws": {},
+                "zenoh": {
+                    "allOf": [
+                        {
+                            "description": "If no bindingVersion specified, use the latest binding",
+                            "if": {
+                                "not": {
+                                    "required": [
+                                        "bindingVersion"
+                                    ]
+                                }
+                            },
+                            "then": {
+                                "$ref": "http://asyncapi.com/bindings/zenoh/0.1.0/server.json"
+                            }
+                        },
+                        {
+                            "if": {
+                                "required": [
+                                    "bindingVersion"
+                                ],
+                                "properties": {
+                                    "bindingVersion": {
+                                        "const": "0.1.0"
+                                    }
+                                }
+                            },
+                            "then": {
+                                "$ref": "http://asyncapi.com/bindings/zenoh/0.1.0/server.json"
+                            }
+                        }
+                    ],
+                    "properties": {
+                        "bindingVersion": {
+                            "enum": [
+                                "0.1.0"
+                            ]
+                        }
+                    }
+                }
             },
             "patternProperties": {
                 "^x-[\\w\\d\\.\\x2d_]+$": {
@@ -8989,6 +9332,123 @@
                 {
                     "msgVpn": "ProdVPN",
                     "bindingVersion": "0.2.0"
+                }
+            ]
+        },
+        "http://asyncapi.com/bindings/zenoh/0.1.0/server.json": {
+            "$id": "http://asyncapi.com/bindings/zenoh/0.1.0/server.json",
+            "title": "Zenoh Server Binding",
+            "description": "This object contains information about the server representation in Zenoh.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "mode": {
+                    "type": "string",
+                    "enum": [
+                        "peer",
+                        "client",
+                        "router"
+                    ],
+                    "description": "Zenoh session mode. 'peer' for P2P, 'client' for client-router, 'router' for routing infrastructure."
+                },
+                "connect": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "description": "Zenoh locator (e.g., 'tcp/192.168.1.10:7447', 'udp/224.0.0.1:7447')"
+                    },
+                    "description": "List of Zenoh locators to connect to."
+                },
+                "listen": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "description": "Zenoh locator (e.g., 'tcp/0.0.0.0:7447')"
+                    },
+                    "description": "List of Zenoh locators to listen on."
+                },
+                "scouting": {
+                    "type": "object",
+                    "description": "Automatic peer discovery configuration.",
+                    "additionalProperties": false,
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "default": true,
+                            "description": "Enable automatic peer discovery."
+                        },
+                        "multicast": {
+                            "type": "boolean",
+                            "default": true,
+                            "description": "Enable multicast scouting."
+                        },
+                        "gossip": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "Enable gossip scouting."
+                        }
+                    }
+                },
+                "tls": {
+                    "type": "object",
+                    "description": "TLS/DTLS configuration for secure connections.",
+                    "additionalProperties": false,
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "Enable TLS/DTLS encryption."
+                        },
+                        "serverCertificate": {
+                            "type": "string",
+                            "description": "Path to server certificate file."
+                        },
+                        "serverKey": {
+                            "type": "string",
+                            "description": "Path to server private key file."
+                        },
+                        "rootCA": {
+                            "type": "string",
+                            "description": "Path to root CA certificate file."
+                        }
+                    }
+                },
+                "shm": {
+                    "type": "object",
+                    "description": "Shared memory configuration for zero-copy communication.",
+                    "additionalProperties": false,
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "Enable shared memory transport."
+                        }
+                    }
+                },
+                "bindingVersion": {
+                    "type": "string",
+                    "enum": [
+                        "latest",
+                        "0.1.0"
+                    ],
+                    "default": "latest",
+                    "description": "The version of this binding."
+                }
+            },
+            "required": [
+                "mode"
+            ],
+            "examples": [
+                {
+                    "mode": "client",
+                    "connect": [
+                        "tcp/192.168.1.10:7447"
+                    ],
+                    "scouting": {
+                        "enabled": true,
+                        "multicast": true
+                    },
+                    "bindingVersion": "0.1.0"
                 }
             ]
         },

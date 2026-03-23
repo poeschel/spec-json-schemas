@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "http://asyncapi.com/bindings/zenoh/0.1.0/server.json",
+  "title": "Zenoh Server Binding",
+  "description": "This object contains information about the server representation in Zenoh.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "mode": {
+      "type": "string",
+      "enum": ["peer", "client", "router"],
+      "description": "Zenoh session mode. 'peer' for P2P, 'client' for client-router, 'router' for routing infrastructure."
+    },
+    "connect": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "Zenoh locator (e.g., 'tcp/192.168.1.10:7447', 'udp/224.0.0.1:7447')"
+      },
+      "description": "List of Zenoh locators to connect to."
+    },
+    "listen": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "Zenoh locator (e.g., 'tcp/0.0.0.0:7447')"
+      },
+      "description": "List of Zenoh locators to listen on."
+    },
+    "scouting": {
+      "type": "object",
+      "description": "Automatic peer discovery configuration.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable automatic peer discovery."
+        },
+        "multicast": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable multicast scouting."
+        },
+        "gossip": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable gossip scouting."
+        }
+      }
+    },
+    "tls": {
+      "type": "object",
+      "description": "TLS/DTLS configuration for secure connections.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable TLS/DTLS encryption."
+        },
+        "serverCertificate": {
+          "type": "string",
+          "description": "Path to server certificate file."
+        },
+        "serverKey": {
+          "type": "string",
+          "description": "Path to server private key file."
+        },
+        "rootCA": {
+          "type": "string",
+          "description": "Path to root CA certificate file."
+        }
+      }
+    },
+    "shm": {
+      "type": "object",
+      "description": "Shared memory configuration for zero-copy communication.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable shared memory transport."
+        }
+      }
+    },
+    "bindingVersion": {
+      "type": "string",
+      "enum": ["latest", "0.1.0"],
+      "default": "latest",
+      "description": "The version of this binding."
+    }
+  },
+  "required": ["mode"],
+  "examples": [
+    {
+      "mode": "client",
+      "connect": ["tcp/192.168.1.10:7447"],
+      "scouting": {
+        "enabled": true,
+        "multicast": true
+      },
+      "bindingVersion": "0.1.0"
+    }
+  ]
+}

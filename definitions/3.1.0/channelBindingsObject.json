@@ -366,6 +366,41 @@
           "enum": [ "0.1.0" ]
         }
       }
+    },
+    "zenoh": {
+      "allOf": [
+        {
+          "description": "If no bindingVersion specified, use the latest binding",
+          "if": {
+            "not": {
+              "required": [
+                "bindingVersion"
+              ]
+            }
+          },
+          "then": {
+            "$ref": "http://asyncapi.com/bindings/zenoh/0.1.0/channel.json"
+          }
+        },
+        {
+          "if": {
+            "required": [ "bindingVersion" ],
+            "properties": {
+              "bindingVersion": {
+                "const": "0.1.0"
+              }
+            }
+          },
+          "then": {
+            "$ref": "http://asyncapi.com/bindings/zenoh/0.1.0/channel.json"
+          }
+        }
+      ],
+      "properties": {
+        "bindingVersion": {
+          "enum": [ "0.1.0" ]
+        }
+      }
     }
   },
   "patternProperties": {

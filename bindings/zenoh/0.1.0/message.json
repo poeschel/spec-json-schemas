@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "http://asyncapi.com/bindings/zenoh/0.1.0/message.json",
+  "title": "Zenoh Message Binding",
+  "description": "This object contains information about the message representation in Zenoh.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "encoding": {
+      "type": "string",
+      "description": "Zenoh encoding descriptor specifying the format of the message payload (e.g., 'application/json', 'application/cbor', 'application/octet-stream').",
+      "examples": [
+        "application/json",
+        "application/cbor",
+        "application/msgpack",
+        "application/protobuf",
+        "application/octet-stream",
+        "text/plain"
+      ]
+    },
+    "attachmentSchema": {
+      "description": "JSON Schema defining the structure of message attachments (metadata).",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "bindingVersion": {
+      "type": "string",
+      "enum": ["latest", "0.1.0"],
+      "default": "latest",
+      "description": "The version of this binding."
+    }
+  },
+  "examples": [
+    {
+      "encoding": "application/json",
+      "bindingVersion": "0.1.0"
+    },
+    {
+      "encoding": "application/cbor",
+      "attachmentSchema": {
+        "type": "object",
+        "properties": {
+          "timestamp": { "type": "integer" },
+          "source": { "type": "string" }
+        }
+      },
+      "bindingVersion": "0.1.0"
+    }
+  ]
+}

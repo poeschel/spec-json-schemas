@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "http://asyncapi.com/bindings/zenoh/0.1.0/operation.json",
+  "title": "Zenoh Operation Binding",
+  "description": "This object contains information about the operation representation in Zenoh.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "serializer": {
+      "type": "string",
+      "default": "json",
+      "description": "Serialization format used for message payload. Common values: json, cbor, msgpack, protobuf, raw.",
+      "examples": ["json", "cbor", "msgpack", "protobuf", "raw"]
+    },
+    "express": {
+      "type": "boolean",
+      "default": false,
+      "description": "Express mode provides lower latency by disabling batching. Use for time-critical messages."
+    },
+    "attachment": {
+      "type": "object",
+      "description": "Key-value metadata attached to messages. Can be used for custom headers or routing information.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "bindingVersion": {
+      "type": "string",
+      "enum": ["latest", "0.1.0"],
+      "default": "latest",
+      "description": "The version of this binding."
+    }
+  },
+  "examples": [
+    {
+      "serializer": "json",
+      "express": true,
+      "bindingVersion": "0.1.0"
+    },
+    {
+      "serializer": "cbor",
+      "express": false,
+      "attachment": {
+        "source": "sensor-123",
+        "version": "1.0"
+      },
+      "bindingVersion": "0.1.0"
+    }
+  ]
+}
